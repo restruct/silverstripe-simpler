@@ -45,7 +45,6 @@ test('SimplerModalAction shows its fields in the modal and submits them to the r
     // fails the edit form's validation (the Enum dropdown "(none) is not a valid option") and the
     // record method never runs. Measured red on SS5, green on SS6 (2026-10-02). Fixed in 1.0.2: the
     // action adds a hidden, validation-exempt button to the edit form, so the fixme is lifted.
-    // test.fixme(testInfo.project.name === 'ss5', 'simpler#18: SimplerModalAction fails validation on SS5');
     await openRecord(page, /^Pure rename/);
     const button = page.locator('[data-simpler-modal]', { hasText: 'Rename' });
     // The action's hidden, validation-exempt stand-in (#18) exists server-side only: nothing of it is

@@ -93,7 +93,6 @@ const adapters = {
     bs4: {
         show(el, options) {
             // Pass options when showing (static backdrop + disable keyboard close)
-            // Was: window.simpler.modalEl.modal(options);
             // The Bootstrap 4 plugin reads options only when it CREATES the instance; once
             // data('bs.modal') exists, .modal(options) just calls show() with the first options (#8).
             // The instance is not disposed on close (see dispose() below), and the bodyHtml watcher's
@@ -159,7 +158,6 @@ const adapters = {
 // Builds the modal. Runs on DOMContentLoaded, or at once when the module arrives after that: when
 // the CMS screen was reached through CMS navigation, simpler-modal-loader.js imports this module
 // long after the page has loaded, and a DOMContentLoaded listener would never fire (#15).
-// Was: document.addEventListener('DOMContentLoaded', () => {
 function initModal() {
     // Module scripts run after the stylesheets in <head> have loaded, so the CSS check is reliable here
     ui.bs5 = bootstrapIsV5();

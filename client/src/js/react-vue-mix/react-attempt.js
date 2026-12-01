@@ -15,7 +15,6 @@ const CharacterCounter = (TextField) => (props) => {
     );
 }
 
-// export default CharacterCounter;
 Injector.transform('character-count-transform', (updater) => {
     updater.component('TextField', CharacterCounter);
 });

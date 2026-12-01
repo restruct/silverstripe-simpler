@@ -38,7 +38,6 @@ test.describe('GridFieldModalButton', () => {
         await expect(modal(page).locator('.modal-body b')).toHaveCount(0);
         // Footer: the close button with the default text, no save button. The default is 'Close'
         // in the CMS language since #24 (it was a hardcoded Dutch 'Sluiten'); the admin here is English.
-        // await expect(modal(page).locator('.modal-footer button', { hasText: 'Sluiten' })).toBeVisible();
         await expect(modal(page).locator('.modal-footer button', { hasText: 'Close' })).toBeVisible();
         await expect(modal(page).locator('#simpleAdminModalPrimaryBtn')).toBeHidden();
 
@@ -59,7 +58,6 @@ test.describe('GridFieldModalButton', () => {
         const button = rowTitled(grid, 'Modal alpha').locator('button[data-simpler-modal]');
         // The header close button differs per Bootstrap major (see the Bootstrap spec below).
         const closers = [
-            // async () => modal(page).locator('.modal-footer button', { hasText: 'Sluiten' }).click(),
             async () => modal(page).locator('.modal-footer button', { hasText: 'Close' }).click(),
             async () => modal(page).locator('.modal-header [data-simpler-dismiss]').click(),
             async () => page.keyboard.press('Escape'),
@@ -162,7 +160,6 @@ test.describe('simpler.modal JS API', () => {
         // before show creates the Bootstrap 4 instance with the default (closable) options, which
         // the static options of the show that follows do not replace.
         // Was test.fixme on SS5 until the Bootstrap 4 adapter applied the options on every show (#8):
-        // test.fixme(testInfo.project.name === 'ss5', 'https://github.com/restruct/silverstripe-simpler/issues/8');
         await openTab(page, 'modal');
         await page.evaluate(() => {
             const m = (window as any).simpler.modal;
@@ -187,7 +184,6 @@ test.describe('simpler.modal JS API', () => {
         // https://github.com/restruct/silverstripe-simpler/issues/8 - the Bootstrap 4 plugin keeps
         // the options of the first opening, so a later static modal still closes on Escape.
         // Was test.fixme on SS5 until the Bootstrap 4 adapter applied the options on every show (#8):
-        // test.fixme(testInfo.project.name === 'ss5', 'https://github.com/restruct/silverstripe-simpler/issues/8');
         await openTab(page, 'modal');
         await page.evaluate(() => {
             const m = (window as any).simpler.modal;

@@ -32,10 +32,6 @@ class Session
      */
     protected static function current_session()
     {
-        // if(!self::$curr_session) {
-        //     self::$curr_session = Controller::curr()->getRequest()->getSession();
-        // }
-        // return self::$curr_session;
         if (self::has_current_controller()) {
             self::$curr_session = Controller::curr()->getRequest()->getSession();
             return self::$curr_session;

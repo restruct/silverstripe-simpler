@@ -62,7 +62,6 @@ class GridFieldModalButton implements GridField_ColumnProvider
      * click before the modal opened. The row-click exemption only needs `.action` on an ancestor,
      * so getColumnContent() wraps the button in `<span class="action">` instead.
      */
-    // protected string $buttonClasses = 'btn btn-sm btn-outline-info action';
     protected string $buttonClasses = 'btn btn-sm btn-outline-info';
 
     /**
@@ -78,7 +77,6 @@ class GridFieldModalButton implements GridField_ColumnProvider
     /**
      * Close button text; empty means the translated default (getCloseButtonText())
      */
-//    protected string $closeButtonText = 'Sluiten';
     # Was a hardcoded Dutch 'Sluiten' in every admin locale (#24). A property default cannot call
     # _t(), so the default is resolved in getCloseButtonText(). Kept a non-nullable string, so a
     # subclass that redeclares the property with a string keeps working.
