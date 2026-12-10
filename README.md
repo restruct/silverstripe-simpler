@@ -551,7 +551,7 @@ When developing this module locally (checked out as git repo instead of installe
 
 Then run `composer dump-autoload`. This is required because composer doesn't automatically discover classes in local module directories - it only knows about paths defined in its autoload config.
 
-### Building assets
+### Building the front-end assets
 
 ```bash
 cd silverstripe-simpler
@@ -560,6 +560,15 @@ yarn run watch      # Watch mode (unminified, inline source maps)
 yarn run dev        # One unminified build with inline source maps
 yarn run production # Production build (same as `yarn build`; this is what gets committed)
 ```
+
+This build moved from Laravel Mix to Vite. The old commands and their replacements, run in the
+module root (Node `^20.19` or `>=22.12`, the range Vite 8 needs):
+
+| Was (mix) | Now (Vite) | What it does |
+|---|---|---|
+| `yarn prod` / `yarn production` | `yarn build` (`yarn production` still works) | production build into `client/dist` (minified, what gets committed) |
+| `yarn dev` / `yarn development` | `yarn dev` (`yarn development` still works) | development build (unminified, inline source maps) |
+| `yarn watch` | `yarn watch` | rebuild on change |
 
 The build is Vite, driven by `build-assets.mjs` (one Vite build per output; the Vue builds are
 copied as they are). Node `^20.19` or `>=22.12`.
