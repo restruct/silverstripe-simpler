@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.6 (2026-12-10)
 
 ### Security
 
@@ -21,6 +21,11 @@
   inside `simpler-modal.js` instead of a separate `simpler-modal.js.LICENSE.txt`.
 - `client/dist/mix-manifest.json` is gone (nothing read it). `yarn run dev` is now one unminified
   build; watch mode is `yarn run watch`.
+
+## 0.3.8 (2026-12-10, `v0` line, Silverstripe 4 and 5)
+
+The same build move (Laravel Mix to Vite, same `client/dist` files) and the same Vue update
+(3.5.26 to 3.5.46, GHSA-g2v6-rqmx-r4w6, including the shipped `vue.esm-browser*.js`) as 1.0.6.
 
 ## 1.0.5 (2026-11-09)
 
