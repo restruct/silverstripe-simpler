@@ -45,7 +45,7 @@ a-simpler/
 │       ├── simpler-modal.js            # Modal bundle (~192kb, includes Vue 3)
 │       ├── vue.esm-browser.js          # Vue 3 dev (~530kb, for import map)
 │       └── vue.esm-browser.prod.js     # Vue 3 prod (~162kb, for import map)
-├── webpack.mix.js
+├── build-assets.mjs                # Vite build (yarn production)
 └── package.json
 ```
 
