@@ -744,7 +744,7 @@ finds the module's classes at runtime even when Composer does not know about a c
 PHPUnit loads test classes through Composer's autoloader, before Silverstripe boots, so a checkout
 Composer does not know cannot run its tests.
 
-#### Building assets
+#### Building the front-end assets
 
 ```bash
 cd silverstripe-simpler
@@ -754,6 +754,15 @@ yarn run dev        # One unminified build with inline source maps
 yarn run production # Production build (same as `yarn build`; this is what gets committed)
 yarn test           # Modal smoke test (jsdom) against the Bootstrap 4 and 5 paths
 ```
+
+This build moved from Laravel Mix to Vite. The old commands and their replacements, run in the
+module root (Node `^20.19` or `>=22.12`, the range Vite 8 needs):
+
+| Was (mix) | Now (Vite) | What it does |
+|---|---|---|
+| `yarn prod` / `yarn production` | `yarn build` (`yarn production` still works) | production build into `client/dist` (minified, what gets committed) |
+| `yarn dev` / `yarn development` | `yarn dev` (`yarn development` still works) | development build (unminified, inline source maps) |
+| `yarn watch` | `yarn watch` | rebuild on change |
 
 The build is Vite, driven by `build-assets.mjs` (one Vite build per output: the core bundle is an
 IIFE, the modal an ES module, plus the styles; the Vue builds and the modal loader are copied as
