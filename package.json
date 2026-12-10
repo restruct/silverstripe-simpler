@@ -18,7 +18,7 @@
     "bootstrap": "^4.6.2",
     "jquery": "^3.6.0",
     "popper.js": "^1.16.1",
-    "vue": "^3.4"
+    "vue": "3.5.46"
   },
   "version": "1.0.0",
   "keywords": []
