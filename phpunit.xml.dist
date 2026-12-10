@@ -8,6 +8,8 @@
     <testsuites>
         <testsuite name="Default">
             <directory>tests</directory>
+            <!-- Playwright harness and its fixtures, run by tools/browser/run.sh and browser-tests.yml -->
+            <exclude>tests/browser</exclude>
         </testsuite>
     </testsuites>
     <php>
