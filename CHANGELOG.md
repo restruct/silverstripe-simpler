@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **The front-end build moved from Laravel Mix (webpack) to Vite** (`build-assets.mjs`, Vite 8). Same
+  files at the same paths in `client/dist`; the core bundle and the modal behave the same (browser
+  suite and `yarn test` on both admins). Laravel Mix 6 kept about 150 build-time advisories in
+  `yarn.lock` that only leaving it clears; the lock now has none from the build tooling. The jsdom
+  test dependency's `ws` moved to 8.23.0 for the same reason.
+- The built JS is no longer transpiled to ES5 classes (target: es2020 / Chrome 87 / Firefox 78 /
+  Safari 14, which every supported CMS browser meets), and the Bootstrap licence notices are kept
+  inside `simpler-modal.js` instead of a separate `simpler-modal.js.LICENSE.txt`.
+- `client/dist/mix-manifest.json` is gone (nothing read it). `yarn run dev` is now one unminified
+  build; watch mode is `yarn run watch`.
+
 ## 1.0.5 (2026-11-09)
 
 ### Fixed

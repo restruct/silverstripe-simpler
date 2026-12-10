@@ -749,10 +749,15 @@ Composer does not know cannot run its tests.
 ```bash
 cd silverstripe-simpler
 yarn install
-yarn run dev        # Watch mode
-yarn run production # Production build
+yarn run watch      # Watch mode (unminified, inline source maps)
+yarn run dev        # One unminified build with inline source maps
+yarn run production # Production build (same as `yarn build`; this is what gets committed)
 yarn test           # Modal smoke test (jsdom) against the Bootstrap 4 and 5 paths
 ```
+
+The build is Vite, driven by `build-assets.mjs` (one Vite build per output: the core bundle is an
+IIFE, the modal an ES module, plus the styles; the Vue builds and the modal loader are copied as
+they are). Node `^20.19` or `>=22.12`.
 
 `client/dist` is committed; CI rebuilds it and fails if it differs from what `client/src` produces.
 
