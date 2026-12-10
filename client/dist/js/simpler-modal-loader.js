@@ -8,8 +8,8 @@
 // So for AJAX requests requireModal() adds this file instead: plain classic code that imports the
 // module with a dynamic import(), which classic scripts may use.
 //
-// Not bundled by webpack on purpose (webpack.mix.modal.js copies it as-is): webpack would turn the
-// import() into its own chunk loading. Keep it ES5-plus-import() and self-contained.
+// Not bundled on purpose (build-assets.mjs copies it as-is; webpack.mix.modal.js did before): a bundler
+// would turn the import() into its own chunk loading. Keep it ES5-plus-import() and self-contained.
 //
 // Its own URL is unknown here (ondemand evaluates the code inline), so the module URL comes from
 // the core bundle, which records it on the first page load (window.simpler.modalUrl).

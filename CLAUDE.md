@@ -17,8 +17,8 @@ need to know to work on the code.
 - `client/src/js/simpler-silverstripe.js` core bundle, always loaded: DOM events, React Form
   mount events, `window.simpler`, the Entwine/Vue error suppression, the GridField toggle confirm.
   It does NOT set `window.$`.
-- `client/src/js/simpler-modal.js` the opt-in modal, built as an ES module by `webpack.mix.modal.js`
-  (the core bundle and the Vue copies are built by `webpack.mix.js`).
+- `client/src/js/simpler-modal.js` the opt-in modal, built as an ES module by `build-assets.mjs`
+  (Vite; it also builds the core bundle as an IIFE and copies the Vue builds and the loader).
 - `client/src/js/simpler-modal-loader.js` classic script that `import()`s the modal during an
   AJAX/pjax request (#15); copied, not bundled. See `AdminExtension::requireModal()`.
 - `client/src/js/jquery-shim.js` why `jquery` is aliased instead of declared external (its
@@ -34,7 +34,7 @@ module root). Build commands: README "Building assets"; test setup: README "Test
 
 ## Gotchas when changing the code
 
-- **Vue is not bundled** in `simpler-modal.js`: it is a webpack external resolved through the import
+- **Vue is not bundled** in `simpler-modal.js`: it is an external resolved through the import
   map (template compiler build). Anything Vue-based therefore needs AdminExtension on LeftAndMain;
   the PHP classes only warn (`AdminExtension::assertImportMapAvailable()`) when it is missing, they
   cannot add it after the first page load.

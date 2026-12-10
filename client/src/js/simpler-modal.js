@@ -14,7 +14,7 @@
 // in 0.3.x; the SS6 path is the Bootstrap 5 native API as it was on main.
 //
 // Bootstrap 4 modal plugin: registers $.fn.modal on the framework's jQuery. It imports 'jquery',
-// which webpack.mix.modal.js aliases to client/src/js/jquery-shim.js (= window.jQuery).
+// which build-assets.mjs aliases (as webpack.mix.modal.js did) to client/src/js/jquery-shim.js (= window.jQuery).
 // 'bootstrap4' is an npm alias of bootstrap@4 (package.json), so both majors can be installed.
 import 'bootstrap4/js/dist/modal';
 // Bootstrap 5 modal: native API, no jQuery needed.

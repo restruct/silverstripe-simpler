@@ -20,6 +20,10 @@
  * code instead of creating an external import. Any `import $ from 'jquery'` gets
  * `window.jQuery` at runtime.
  *
+ * Since 2026-12 the bundles are built by Vite/Rolldown (build-assets.mjs), not webpack: the same
+ * holds there (an external in the ES-module bundle stays a bare `import ... from 'jquery'`), so
+ * build-assets.mjs keeps the alias for both bundles.
+ *
  * WHO USES THIS:
  * - simpler-silverstripe.js (imports 'jquery' for Entwine integration)
  * - Note: Bootstrap 5 modal (SS6) doesn't need jQuery, only BS4 (SS5) did
