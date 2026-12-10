@@ -556,9 +556,13 @@ Then run `composer dump-autoload`. This is required because composer doesn't aut
 ```bash
 cd silverstripe-simpler
 yarn install
-yarn run dev        # Watch mode
-yarn run production # Production build
+yarn run watch      # Watch mode (unminified, inline source maps)
+yarn run dev        # One unminified build with inline source maps
+yarn run production # Production build (same as `yarn build`; this is what gets committed)
 ```
+
+The build is Vite, driven by `build-assets.mjs` (one Vite build per output; the Vue builds are
+copied as they are). Node `^20.19` or `>=22.12`.
 
 ## Known Issues
 
