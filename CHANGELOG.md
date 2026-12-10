@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Security
+
+- **Vue 3.5.26 to 3.5.46** (`package.json` pins it exactly, because the shipped
+  `client/dist/js/vue.esm-browser*.js` copies are that version). Clears GHSA-g2v6-rqmx-r4w6
+  (`@vue/server-renderer`, XSS in server-side rendering, fixed in 3.5.42). The browser builds this
+  module ships carry no server renderer, so the CMS was not exposed; the advisory was in `yarn.lock`.
+
 ### Changed
 
 - **The front-end build moved from Laravel Mix (webpack) to Vite** (`build-assets.mjs`, Vite 8). Same
