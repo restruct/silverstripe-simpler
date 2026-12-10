@@ -1,0 +1,203 @@
+name: CI
+
+# The 0.x line (branch v0): composer.json allows framework ^4 || ^5. Modelled on main's workflow (the
+# 1.x line, SS5 and SS6), reduced to the majors this line ships.
+
+on:
+  push:
+    branches: [v0]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: SS${{ matrix.silverstripe }} / PHP ${{ matrix.php }}${{ matrix.puremodal == '' && ' / no pure-modal' || '' }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # SS5 at the floor and ceiling of its PHP support (8.1 to 8.3).
+          # SS4 has no leg: it is end of life, its releases sit under advisories that will never be
+          # fixed, and with Composer's advisory blocking on (a standing rule, never lifted) it cannot
+          # resolve. The SS4 side of this line is checked by the lint job only.
+          # lekoala/silverstripe-pure-modal is only a composer "suggest", but it is installed on the
+          # first two legs so SimplerModalField/Action at least load in a booted app.
+          - silverstripe: '5'
+            php: '8.1'
+            recipe: '^5'
+            testing: '^3'
+            puremodal: '^1.2'
+          - silverstripe: '5'
+            php: '8.3'
+            recipe: '^5'
+            testing: '^3'
+            puremodal: '^1.2'
+          # One leg WITHOUT pure-modal (puremodal empty), as most installs run: the GridField modal
+          # components must not depend on it (main's #13).
+          - silverstripe: '5'
+            php: '8.3'
+            recipe: '^5'
+            testing: '^3'
+            puremodal: ''
+
+    services:
+      database:
+        # MariaDB rather than MySQL: it matches both the local dev machine and the
+        # Forge servers, so a version-specific failure here means something real.
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: ss_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+
+    steps:
+      - name: Check out the module
+        uses: actions/checkout@v7
+        with:
+          path: module
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, pdo_mysql, mysqli, gd, zip, dom, xml, tokenizer, simplexml, ctype, hash, session
+          tools: composer:v2
+          coverage: none
+
+      - name: Build a host project
+        # The module cannot be tested on its own: it needs a booted Silverstripe app.
+        # The module is required through a PATH repository pointing at the checkout, and
+        # symlinked rather than mirrored so the tests come along.
+        #
+        # Advisory blocking stays ON (standing rule, also for a throwaway host). SS5 uses the restruct
+        # SS5 security forks (patched -pN tags) and the advisory feed that matches them, in this order
+        # after the module's path repository: forks, feed, Packagist without the forked names, no
+        # default Packagist. The block is the one in the README of restruct/ss5-advisories ("Use it in
+        # a project"); keep the two in step.
+        # no-api: Composer reads the forks with git instead of the GitHub API. Through the API it makes
+        # two requests per tag (some 2,800 for the five forks), which exceeds the hourly limit of the
+        # workflow token once two SS5 legs run at the same time and fails as "Could not authenticate
+        # against github.com". The README block of restruct/ss5-advisories does not have this key.
+        run: |
+          mkdir -p app-host
+          cd app-host
+          cat > composer.json <<JSON
+          {
+            "name": "restruct/ci-host",
+            "require": {
+              "silverstripe/recipe-cms": "${{ matrix.recipe }}",
+              "silverstripe/recipe-testing": "${{ matrix.testing }}",
+              "restruct/silverstripe-simpler": "*"
+            },
+            "repositories": [
+              { "type": "path", "url": "../module", "options": { "symlink": true } }
+            ],
+            "autoload-dev": {
+              "psr-4": {
+                "Restruct\\\\Silverstripe\\\\Simpler\\\\Tests\\\\": "vendor/restruct/silverstripe-simpler/tests/"
+              }
+            },
+            "minimum-stability": "dev",
+            "prefer-stable": true,
+            "config": { "allow-plugins": true }
+          }
+          JSON
+          if [ "${{ matrix.silverstripe }}" = "5" ]; then
+            jq '.repositories += (
+                  [ "framework", "versioned", "assets", "userforms", "mfa" ] as $forks
+                  | [ $forks[] | { type: "vcs", url: "https://github.com/restruct/silverstripe-\(.)", only: ["silverstripe/\(.)"], "no-api": true } ]
+                  + [ { type: "composer", url: "https://restruct.github.io/ss5-advisories" },
+                      { type: "composer", url: "https://repo.packagist.org",
+                        exclude: ([ $forks[] | "silverstripe/\(.)" ] + ["silverstripe/cms"]) },
+                      { "packagist.org": false } ]
+                )' composer.json > composer.tmp
+            mv composer.tmp composer.json
+            echo "SS5: restruct security forks + ss5-advisories feed added"
+          fi
+          # pure-modal is a suggest: required only on the legs that name a constraint for it.
+          if [ -n "${{ matrix.puremodal }}" ]; then
+            composer require --no-update "lekoala/silverstripe-pure-modal:${{ matrix.puremodal }}"
+          fi
+          composer update --no-interaction --no-progress
+
+      - name: Run tests
+        working-directory: app-host
+        env:
+          SS_DATABASE_CLASS: MySQLDatabase
+          SS_DATABASE_SERVER: 127.0.0.1
+          SS_DATABASE_PORT: 3306
+          SS_DATABASE_USERNAME: root
+          SS_DATABASE_PASSWORD: root
+          SS_DATABASE_NAME: ss_ci
+          SS_ENVIRONMENT_TYPE: dev
+        # SS5 / PHPUnit 9: `flush=1` only works AFTER a path argument, so the suite runs by path.
+        # --fail-on-empty-test-suite: without it, "No tests executed!" exits 0 and the leg goes green
+        # having tested nothing. The module's phpunit.xml.dist (SQLite, for a local run) is not used:
+        # the bootstrap and database come from the options and env here.
+        run: |
+          vendor/bin/phpunit --bootstrap vendor/silverstripe/framework/tests/bootstrap.php \
+            --fail-on-empty-test-suite --fail-on-warning \
+            vendor/restruct/silverstripe-simpler/tests flush=1
+
+      - name: Boot the app and build the database
+        # The suite proves the classes behave; this proves the module does not break a real boot.
+        working-directory: app-host
+        env:
+          SS_DATABASE_CLASS: MySQLDatabase
+          SS_DATABASE_SERVER: 127.0.0.1
+          SS_DATABASE_PORT: 3306
+          SS_DATABASE_USERNAME: root
+          SS_DATABASE_PASSWORD: root
+          SS_DATABASE_NAME: ss_ci
+          SS_ENVIRONMENT_TYPE: dev
+        run: vendor/bin/sake dev/build flush=1
+
+  client:
+    # client/dist is committed, so it must match client/src: rebuild it with this line's Vite setup
+    # (build-assets.mjs, from yarn.lock) and fail if anything differs.
+    name: Client bundles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install (from yarn.lock)
+        run: yarn install --frozen-lockfile --non-interactive
+      - name: Rebuild and check client/dist is up to date
+        run: |
+          yarn production
+          git diff --exit-code -- client/dist
+          # A file the build writes but git does not track yet is a difference too.
+          test -z "$(git status --porcelain --untracked-files=all -- client/dist)"
+
+  lint:
+    name: Lint PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 8.1 and 8.3: the SS5 range. Not 7.4, although composer.json allows SS4 (which goes down to
+        # 7.4) and declares no php constraint: src/ already uses PHP 8 syntax (match, `static` return
+        # types), so this line needs PHP 8 in practice.
+        php: ['8.1', '8.3']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Syntax check every PHP file
+        # php -l exits 0 on a compile-time deprecation, so the output is checked for "Deprecated" too.
+        run: |
+          out=$(find src tests -name '*.php' -print0 | xargs -0 -n1 php -l 2>&1)
+          echo "$out"
+          ! echo "$out" | grep -qE "Deprecated|Parse error|Fatal error"
+      - name: composer.json is valid
+        run: composer validate --strict --no-check-lock
