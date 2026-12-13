@@ -203,7 +203,8 @@ the modal: when the screen is reached through CMS navigation (menu, tab or bread
 admin loads the response's scripts as classic scripts, where a module fails ("Cannot use import
 statement outside a module"). In an AJAX request `requireModal()` therefore adds
 `simpler-modal-loader.js`, a classic script that imports the module (and does nothing when the modal is
-already on the page). The import map still has to be on the page from the first full load, which is
+already on the page). A `data-simpler-modal` button clicked before that import has finished opens
+the modal once it has loaded (1.0.8; the click used to be lost). The import map still has to be on the page from the first full load, which is
 what AdminExtension on LeftAndMain does; `requireImportMap()` alone only helps on a full page load.
 
 **Option B: from YAML config** (loaded on every CMS page):
