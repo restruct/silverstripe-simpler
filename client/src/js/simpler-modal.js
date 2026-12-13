@@ -185,6 +185,10 @@ function initModal() {
         // Explicit template. Markup that differs between Bootstrap 4 and 5 is switched on ui.bs5:
         // the header close button (BS4 `.close` + &times; vs BS5 `.btn-close`). Dismissing is handled
         // by our own [data-simpler-dismiss] listener below, so no data-dismiss / data-bs-dismiss needed.
+        // The BS5 button also carries a `.btn__icon.font-icon-cancel` span (#33): the SS6 admin CSS sets
+        // `.modal-header .btn-close { --bs-btn-close-bg: none }` and draws the X with that icon, as core's
+        // GridFieldImportButton_Modal.ss does. Outside the admin the span stays empty and Bootstrap's
+        // own background X shows.
         // v-show rather than v-if: v-if leaves comment nodes that trip Entwine (docs/ENTWINE_VUE_CONFLICT.md)
         template: `
             <div class="modal fade" id="simplerAdminModal"
@@ -195,6 +199,7 @@ function initModal() {
                             <h5 class="modal-title" id="simpleAdminModalTitle">{{ title }}</h5>
                             <button type="button" :class="ui.bs5 ? 'btn-close' : 'close'" data-simpler-dismiss aria-label="Close">
                                 <span v-show="!ui.bs5" aria-hidden="true">&times;</span>
+                                <span v-show="ui.bs5" class="btn__icon font-icon-cancel" aria-hidden="true"></span>
                             </button>
                         </div>
                         <div class="modal-body" id="simpleAdminModalBody" v-html="bodyHtml"></div>

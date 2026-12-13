@@ -118,11 +118,14 @@ class SimplerModalExemptAction extends FormAction
         if ($handlerRequest instanceof HTTPRequest) {
             return $handlerRequest;
         }
-        if (Controller::has_curr()) {
-            $request = Controller::curr()->getRequest();
-            return $request instanceof HTTPRequest ? $request : null;
+        # Controller::has_curr() is gone on SS6, where curr() returns null without a controller (#32);
+        # on SS5 curr() warns without one, so has_curr() is asked first where it exists. Same pattern as
+        # Session::has_current_controller() and AdminExtension.
+        if (method_exists(Controller::class, 'has_curr') && !Controller::has_curr()) {
+            return null;
         }
-        return null;
+        $request = Controller::curr()?->getRequest();
+        return $request instanceof HTTPRequest ? $request : null;
     }
 
     /**
