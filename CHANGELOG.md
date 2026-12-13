@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.8 (2026-12-13)
+
+### Fixed
+
+- **A modal button clicked right after CMS navigation opened nothing** (#31). When the screen is
+  reached through CMS navigation, `simpler-modal-loader.js` imports the modal module after the
+  grid is already on screen, and only the module registers the click handler: a click before the
+  import finished was lost (on a slow connection the first visit could take seconds). The loader
+  now holds such a click and replays it once the module has loaded. This was also why the #15
+  browser spec failed once on CI; a new spec delays the import to make the window certain.
+
 ## 1.0.7 (2026-12-13)
 
 ### Fixed

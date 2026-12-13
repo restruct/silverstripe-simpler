@@ -23,7 +23,32 @@
         console.error('[Simpler] Cannot load the modal: simpler-silverstripe.js did not record its URL (window.simpler.modalUrl).');
         return;
     }
-    simpler.modalLoading = import(simpler.modalUrl).catch(function (err) {
+    // A data-simpler-modal button can be on screen, and clicked, before the import below has
+    // finished: only the module registers the click handler, so such a click was lost (#31).
+    // Hold the last one and replay it once the module is there. Cleared when the import fails, so
+    // a broken load does not leave a listener behind that swallows every click.
+    var pendingButton = null;
+    var holdEarlyClick = function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-simpler-modal]') : null;
+        // Once the module has loaded, its own handler takes the click
+        if (!btn || simpler.modal) {
+            return;
+        }
+        e.preventDefault();
+        pendingButton = btn;
+    };
+    document.addEventListener('click', holdEarlyClick);
+
+    simpler.modalLoading = import(simpler.modalUrl).then(function () {
+        document.removeEventListener('click', holdEarlyClick);
+        // Replay only when the button is still on the page (another navigation may have replaced it)
+        if (pendingButton && document.contains(pendingButton)) {
+            pendingButton.click();
+        }
+        pendingButton = null;
+    }).catch(function (err) {
+        document.removeEventListener('click', holdEarlyClick);
+        pendingButton = null;
         // Let a later navigation try again
         simpler.modalLoading = null;
         console.error('[Simpler] Loading the modal failed:', err);
