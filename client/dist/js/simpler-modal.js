@@ -91,6 +91,7 @@ import{createApp as e,reactive as t}from"vue";var n=Object.create,r=Object.defin
                             <h5 class="modal-title" id="simpleAdminModalTitle">{{ title }}</h5>
                             <button type="button" :class="ui.bs5 ? 'btn-close' : 'close'" data-simpler-dismiss aria-label="Close">
                                 <span v-show="!ui.bs5" aria-hidden="true">&times;</span>
+                                <span v-show="ui.bs5" class="btn__icon font-icon-cancel" aria-hidden="true"></span>
                             </button>
                         </div>
                         <div class="modal-body" id="simpleAdminModalBody" v-html="bodyHtml"></div>

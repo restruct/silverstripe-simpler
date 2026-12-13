@@ -55,6 +55,11 @@ if (process.env.SIMPLER_SMOKE_MODE) {
     check(mode, 'modal mounted', !!modal, true);
     const closeBtn = modal.querySelector('.modal-header button');
     check(mode, 'header close button class', closeBtn.className, mode === 'bs5' ? 'btn-close' : 'close');
+    // #33: the SS6 admin sets `.modal-header .btn-close { --bs-btn-close-bg: none }` and draws the X
+    // with a `.btn__icon.font-icon-cancel` child (as core's GridFieldImportButton_Modal.ss does), so
+    // the BS5 button needs that child visible; BS4 keeps its &times; and must not show the icon.
+    const icon = closeBtn.querySelector('.btn__icon.font-icon-cancel');
+    check(mode, 'header close icon visible', !!icon && icon.style.display !== 'none', mode === 'bs5');
 
     // Open, then dismiss through a Bootstrap-4-style attribute inside the body HTML
     w.simpler.modal.title = 'Smoke';
