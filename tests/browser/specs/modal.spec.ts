@@ -122,6 +122,32 @@ test.describe('GridFieldModalButton', () => {
         await rowTitled(grid, 'Modal alpha').locator('button[data-simpler-modal]').click();
         await expect(modal(page).locator('.modal-title')).toHaveText('Details for Modal alpha');
     });
+
+    test('a click made while the modal module is still loading after CMS navigation opens it once loaded (#31)', async ({ page }) => {
+        // https://github.com/restruct/silverstripe-simpler/issues/31 - after CMS navigation the
+        // grid is on screen before simpler-modal-loader.js's import() of the module has finished,
+        // and only the module registers the click handler: a click in that window was lost. The
+        // #15 spec above clicked in it whenever the import was slow (once on CI). The delay here
+        // makes that window certain.
+        await openTab(page, 'toggle');
+        await page.route(/\/simpler-modal\.js(\?|$)/, async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            await route.continue();
+        });
+        await page.locator('.cms-tabset-nav-primary a, .cms-content-header-tabs a', { hasText: 'Modal buttons' }).first().click();
+        const grid = listGrid(page, 'modal');
+        await expect(rowTitled(grid, 'Modal alpha')).toBeVisible();
+        // The precondition of the race: the module is not there yet when the button is clicked.
+        expect(await page.evaluate(() => !!(window as any).simpler?.modal), 'the modal module is still loading').toBe(false);
+        await rowTitled(grid, 'Modal alpha').locator('button[data-simpler-modal]').click();
+        await expectModalShown(page);
+        await expect(modal(page).locator('.modal-title')).toHaveText('Details for Modal alpha');
+        // Opened once, by that click: closing it leaves it closed.
+        await modal(page).locator('.modal-footer button', { hasText: 'Close' }).click();
+        await expectModalClosed(page);
+        await page.waitForTimeout(300);
+        await expect(modal(page)).toBeHidden();
+    });
 });
 
 test.describe('simpler.modal JS API', () => {
