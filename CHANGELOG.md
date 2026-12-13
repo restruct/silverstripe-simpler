@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.7 (2026-12-13)
+
+### Fixed
+
+- **SS6: `SimplerModalExemptAction` no longer fatals** when the form's request handler holds no
+  request and it falls back to the current controller: that path called `Controller::has_curr()`,
+  which Silverstripe 6 removed (#32). It now uses the same guarded call as `Session` and
+  `AdminExtension`.
+- **SS6 admin: the modal's header close button shows its X again** (#33). The SS6 admin CSS turns off
+  Bootstrap's background X inside `.modal-header` and draws it with a `.btn__icon.font-icon-cancel`
+  child, which the Bootstrap 5 button now has (hidden on Bootstrap 4, which keeps its `&times;`).
+
 ## 1.0.6 (2026-12-10)
 
 ### Security
