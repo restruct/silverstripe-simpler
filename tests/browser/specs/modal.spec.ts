@@ -88,13 +88,22 @@ test.describe('GridFieldModalButton', () => {
             // Bootstrap 4 jQuery plugin: .close (the template's × span, which the SS5 admin CSS
             // replaces with its own icon), instance in jQuery data.
             await expect(close).toHaveClass(/(^|\s)close(\s|$)/);
-            await expect(close.locator('span')).toHaveText('\u00d7');
+            await expect(close.locator('span:not(.btn__icon)')).toHaveText('\u00d7');
+            // The BS5 icon span (#33) is v-show'n off on this major.
+            await expect(close.locator('.btn__icon')).toHaveCSS('display', 'none');
             expect(state).toEqual({ bs5Instance: false, bs4Data: true });
         } else {
-            // Bootstrap 5 native API: .btn-close (CSS draws the X, the × span is v-show'n off),
-            // a Modal instance.
+            // Bootstrap 5 native API: .btn-close, the × span is v-show'n off, a Modal instance.
+            // The SS6 admin does NOT draw the X with Bootstrap's background image: it sets
+            // `.modal-header .btn-close { --bs-btn-close-bg: none }` and expects a
+            // `.btn__icon.font-icon-cancel` child, as core's GridFieldImportButton_Modal.ss renders
+            // (#33: without it the button was an empty, clickable area).
             await expect(close).toHaveClass(/(^|\s)btn-close(\s|$)/);
-            await expect(close.locator('span')).toHaveCSS('display', 'none');
+            await expect(close.locator('span:not(.btn__icon)')).toHaveCSS('display', 'none');
+            const icon = close.locator('.btn__icon.font-icon-cancel');
+            await expect(icon).toBeVisible();
+            const glyph = await icon.evaluate((el) => getComputedStyle(el, '::before').content);
+            expect(glyph).not.toMatch(/^(none|normal|"")$/);
             expect(state.bs5Instance).toBe(true);
         }
         // Either way a backdrop is shown and the body is locked.
